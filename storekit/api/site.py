@@ -123,6 +123,7 @@ def get_products(
 				"stock_code_formatted": f"Stock Code: {item.item_code}",
 				"route": route,
 				"custom_route": route,
+				**_hp_buy_fields(price),
 			}
 		)
 
@@ -147,3 +148,9 @@ def get_products(
 		"current_page": page,
 		"total_products": total_count,
 	}
+
+
+def _hp_buy_fields(price):
+	from storekit.hopkins_seo_web import buy_fields
+
+	return buy_fields(price)

@@ -2,6 +2,7 @@ import frappe
 from erpnext.utilities.product import get_price
 from frappe.utils import cint, flt
 
+from storekit.hopkins_units import unit_label
 from storekit.webshop_functions.cart import get_party
 from storekit.webshop_functions.items import _can_see_price
 from storekit.webshop_functions.variant_selector.item_variants_cache import (
@@ -145,8 +146,8 @@ def get_attributes_and_values(item_code):
 								stock_uom = frappe.db.get_value("Item", item_code, "stock_uom")
 								formatted_price = (
 									frappe.format_value(rate, dict(fieldtype="Currency"), doc=price_details)
-									+ " per "
-									+ stock_uom
+									+ " "
+									+ unit_label(item_code, stock_uom)
 								)
 								found_price = True
 

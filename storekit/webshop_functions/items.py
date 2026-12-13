@@ -1,4 +1,5 @@
 import frappe
+from storekit.hopkins_units import unit_label
 from erpnext.stock.utils import get_stock_balance
 from erpnext.utilities.product import get_price
 from frappe.utils import cint, flt
@@ -293,7 +294,7 @@ class ProductQuery:
 						formatted = frappe.format_value(
 							min_price, dict(fieldtype="Currency"), doc=cheapest_variant_details
 						)
-						item.formatted_price = f"Starts at {formatted} per {item.stock_uom}"
+						item.formatted_price = f"Starts at {formatted} {unit_label(item.item_code, item.stock_uom)}"
 			else:
 				price_details = get_price(
 					item_code=item.item_code,
@@ -309,7 +310,7 @@ class ProductQuery:
 					item.discount_percent = price_details.get("discount_percentage", 0)
 
 					rate = price_details.get("rate") or price_details.get("price_list_rate")
-					item.formatted_price = f"{frappe.format_value(rate, dict(fieldtype='Currency'), doc=price_details)} per {item.stock_uom}"
+					item.formatted_price = f"{frappe.format_value(rate, dict(fieldtype='Currency'), doc=price_details)} {unit_label(item.item_code, item.stock_uom)}"
 
 		is_stock_item = frappe.db.get_value("Item", item.item_code, "is_stock_item")
 

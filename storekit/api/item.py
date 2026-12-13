@@ -103,7 +103,9 @@ def get_item_weight_counts():
 @frappe.whitelist(allow_guest=True)
 def get_item_details_by_route(route):
 	try:
-		item_name = frappe.db.get_value("Item", {"custom_route": route}, "name")
+		item_name = frappe.db.get_value(
+			"Item", {"custom_route": route, "custom_publish_on_website": 1, "disabled": 0}, "name"
+		)
 		if not item_name:
 			frappe.throw("Item not found", frappe.DoesNotExistError)
 
@@ -147,6 +149,7 @@ def get_item_details_by_route(route):
 		for r in related_items:
 			r["route"] = r.get("custom_route") or (f"/shop/{r.item_code}" if r.get("item_code") else "#")
 			r["stock_code_formatted"] = f"Stock Code: {r.item_code}"
+			r.update(_hp_buy_fields(r.get("price_list_rate")))
 
 		item_dict["related_items"] = related_items[:4]
 		item_dict["often_purchased"] = get_often_purchased_section(item.name, pq)
@@ -223,3 +226,10 @@ def load_more_items(filters=None, offset=0, limit=20):
 		"offset": offset,
 		"limit": limit,
 	}
+
+
+
+def _hp_buy_fields(price):
+	from storekit.hopkins_seo_web import buy_fields
+
+	return buy_fields(price)

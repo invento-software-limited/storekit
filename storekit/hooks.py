@@ -43,6 +43,10 @@ override_doctype_class = {
 # ---------------
 
 doc_events = {
+	"Item Group": {
+		"on_update": "storekit.hopkins_seo_web.clear_group_slug_cache",
+		"on_trash": "storekit.hopkins_seo_web.clear_group_slug_cache",
+	},
 	"Website Download": {
 		"before_save": "storekit.api.website_download.update_file_details",
 	},
@@ -51,6 +55,7 @@ doc_events = {
 	},
 	"Sales Order": {
 		"validate": "storekit.order_emails.events.fill_notification_email",
+		"before_insert": "storekit.hopkins_seo_web.block_zero_price_web_order",
 	},
 	"Delivery Note": {
 		"validate": "storekit.order_emails.events.fill_notification_email",
@@ -109,3 +114,9 @@ fixtures = [
 	{"doctype": "Webshop Theme", "filters": [["name", "in", WEBSHOP_THEMES]]},
 	"Webshop Settings",
 ]
+
+
+# Hopkins SEO: legacy 301s + /products/<category> URLs, and noindex until the production domain is live
+website_path_resolver = ["storekit.hopkins_seo_web.resolve_path"]
+after_request = ["storekit.hopkins_seo_web.add_noindex_header"]
+page_renderer = ["storekit.hopkins_seo_web.HopkinsCategoryRenderer"]

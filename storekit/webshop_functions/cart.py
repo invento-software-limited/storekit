@@ -185,6 +185,7 @@ def update_cart(item_code, qty, additional_notes=None, cart_items=None):
 	Returns:
 	    dict: A dictionary containing the updated cart or quotation name.
 	"""
+	_hp_assert_can_add(item_code, qty)
 
 	if cart_items is None:
 		cart_items = []
@@ -1314,3 +1315,10 @@ def create_user(data):
 	if user.get("email") and hasattr(frappe.local, "login_manager"):
 		frappe.local.login_manager.login_as(user.get("email"))
 	return user
+
+
+
+def _hp_assert_can_add(item_code, qty):
+	from storekit.hopkins_seo_web import assert_can_add
+
+	assert_can_add(item_code, qty)

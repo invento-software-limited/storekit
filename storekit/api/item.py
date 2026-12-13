@@ -228,7 +228,6 @@ def load_more_items(filters=None, offset=0, limit=20):
 	}
 
 
-
 def _hp_buy_fields(price):
 	from storekit.hopkins_seo_web import buy_fields
 

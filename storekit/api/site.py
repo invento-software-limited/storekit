@@ -150,7 +150,6 @@ def get_products(
 	}
 
 
-
 def _hp_buy_fields(price):
 	from storekit.hopkins_seo_web import buy_fields
 

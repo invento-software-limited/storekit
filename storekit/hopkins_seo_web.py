@@ -16,7 +16,16 @@ SITE_NAME = "Hopkins Fittings"
 PRODUCTION_HOSTS = {"hopkinsfittings.co.uk", "www.hopkinsfittings.co.uk"}
 
 # Holding / test groups that must never appear in menus, breadcrumbs, sitemap or category URLs.
-HIDDEN_GROUPS = {"All Item Groups", "SORTING", "test category", "customer prodcuts", "cardboard", "plastic", "side", "guide"}
+HIDDEN_GROUPS = {
+	"All Item Groups",
+	"SORTING",
+	"test category",
+	"customer prodcuts",
+	"cardboard",
+	"plastic",
+	"side",
+	"guide",
+}
 
 # Groups merged into another group: old slug -> new group
 RETIRED_GROUP_SLUGS = {"dummy-ends": "Dummy/Control Ends"}
@@ -83,7 +92,13 @@ def _build_group_slugs():
 		by_name[g.name] = slug
 	tree = {g.name: [g.lft, g.rgt] for g in groups if g.name in by_name}
 	norm = {_norm(slug): name for slug, name in by_slug.items()}
-	return {"by_slug": by_slug, "by_name": by_name, "order": [g.name for g in groups if g.name in by_name], "tree": tree, "norm": norm}
+	return {
+		"by_slug": by_slug,
+		"by_name": by_name,
+		"order": [g.name for g in groups if g.name in by_name],
+		"tree": tree,
+		"norm": norm,
+	}
 
 
 def _norm(slug):
@@ -247,7 +262,9 @@ def resolve_path(path):
 
 	# product pages: only published, enabled items exist on the storefront (anything else is a real 404)
 	if p.startswith("shop/") and "/" not in p[5:]:
-		if not frappe.db.exists("Item", {"custom_route": "/" + p, "custom_publish_on_website": 1, "disabled": 0}):
+		if not frappe.db.exists(
+			"Item", {"custom_route": "/" + p, "custom_publish_on_website": 1, "disabled": 0}
+		):
 			return "__hopkins_not_found__/" + p
 
 	if p == "products":
@@ -308,7 +325,9 @@ def category_context(category=None):
 		intro = _collapse(strip_html(intro))
 		heading = group
 		title = f"{group} | {SITE_NAME}"
-		description = _meta_description(intro, f"Shop {group} from {SITE_NAME} – blind and shutter components made in Britain.")
+		description = _meta_description(
+			intro, f"Shop {group} from {SITE_NAME} - blind and shutter components made in Britain."
+		)
 	else:
 		intro = ""
 		heading = "Products"
@@ -330,7 +349,10 @@ def category_context(category=None):
 @frappe.whitelist(allow_guest=True)
 def product_seo(item_code=None):
 	item = frappe.db.get_value(
-		"Item", {"item_code": item_code}, ["item_name", "item_group", "description", "custom_route"], as_dict=True
+		"Item",
+		{"item_code": item_code},
+		["item_name", "item_group", "description", "custom_route"],
+		as_dict=True,
 	)
 	if not item:
 		return {}
@@ -416,7 +438,9 @@ def _retired_category_target(slug):
 
 def _guest_prices_hidden():
 	try:
-		return frappe.session.user == "Guest" and not frappe.db.get_single_value("Webshop Settings", "show_price_for_guest")
+		return frappe.session.user == "Guest" and not frappe.db.get_single_value(
+			"Webshop Settings", "show_price_for_guest"
+		)
 	except Exception:
 		return frappe.session.user == "Guest"
 
@@ -426,7 +450,12 @@ def buy_fields(price):
 	if frappe.utils.flt(price) > 0:
 		return {"can_buy": "yes", "cta_label": "", "cta_href": ""}
 	if _guest_prices_hidden():
-		return {"can_buy": "no", "cta_label": "Log in for Trade Price", "cta_href": "/login", "price_formatted": ""}
+		return {
+			"can_buy": "no",
+			"cta_label": "Log in for Trade Price",
+			"cta_href": "/login",
+			"price_formatted": "",
+		}
 	return {"can_buy": "no", "cta_label": "Call for Price", "cta_href": f"tel:{PHONE}", "price_formatted": ""}
 
 
@@ -441,7 +470,16 @@ def _current_price(item_code):
 	row = frappe.db.get_value(
 		"Item",
 		item_code,
-		["item_code", "has_variants", "stock_uom", "image", "custom_route", "custom_publish_on_website", "disabled", "is_sales_item"],
+		[
+			"item_code",
+			"has_variants",
+			"stock_uom",
+			"image",
+			"custom_route",
+			"custom_publish_on_website",
+			"disabled",
+			"is_sales_item",
+		],
 		as_dict=True,
 	)
 	if not row or not row.custom_publish_on_website or row.disabled or not row.is_sales_item:
@@ -469,4 +507,8 @@ def block_zero_price_web_order(doc, method=None):
 		return
 	bad = [d.item_code for d in doc.get("items") or [] if frappe.utils.flt(d.rate) <= 0]
 	if bad:
-		frappe.throw("These items have no price and cannot be ordered online: " + ", ".join(bad) + ". Please call us on +44 121 326 7733.")
+		frappe.throw(
+			"These items have no price and cannot be ordered online: "
+			+ ", ".join(bad)
+			+ ". Please call us on +44 121 326 7733."
+		)

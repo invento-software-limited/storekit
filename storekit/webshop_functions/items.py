@@ -1,9 +1,9 @@
 import frappe
-from storekit.hopkins_units import unit_label
 from erpnext.stock.utils import get_stock_balance
 from erpnext.utilities.product import get_price
 from frappe.utils import cint, flt
 
+from storekit.hopkins_units import unit_label
 from storekit.webshop_functions.cart import get_party
 
 
@@ -294,7 +294,9 @@ class ProductQuery:
 						formatted = frappe.format_value(
 							min_price, dict(fieldtype="Currency"), doc=cheapest_variant_details
 						)
-						item.formatted_price = f"Starts at {formatted} {unit_label(item.item_code, item.stock_uom)}"
+						item.formatted_price = (
+							f"Starts at {formatted} {unit_label(item.item_code, item.stock_uom)}"
+						)
 			else:
 				price_details = get_price(
 					item_code=item.item_code,

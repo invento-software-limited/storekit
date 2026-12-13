@@ -891,8 +891,7 @@ def create_contact(doc, customer_name):
 
 	if contact_doc:
 		if not any(
-			link.link_doctype == "Customer" and link.link_name == customer_name
-			for link in contact_doc.links
+			link.link_doctype == "Customer" and link.link_name == customer_name for link in contact_doc.links
 		):
 			contact_doc.append("links", {"link_doctype": "Customer", "link_name": customer_name})
 			contact_doc.flags.ignore_mandatory = True
@@ -1315,7 +1314,6 @@ def create_user(data):
 	if user.get("email") and hasattr(frappe.local, "login_manager"):
 		frappe.local.login_manager.login_as(user.get("email"))
 	return user
-
 
 
 def _hp_assert_can_add(item_code, qty):

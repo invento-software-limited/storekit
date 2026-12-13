@@ -43,4 +43,8 @@ def get_context(context):
 				}
 			)
 
+	from storekit.hopkins_seo_web import sitemap_category_links
+
+	links.extend(sitemap_category_links())
+
 	return {"links": links}

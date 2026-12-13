@@ -137,31 +137,7 @@
   "doctype": "Builder Token",
   "group": null,
   "is_standard": 0,
-  "modified": "2026-11-09 10:29:10.737995",
-  "name": "gray-50",
-  "token_name": "gray-50",
-  "type": "Color",
-  "value": "#F8F8F8"
- },
- {
-  "dark_value": null,
-  "docstatus": 0,
-  "doctype": "Builder Token",
-  "group": null,
-  "is_standard": 0,
-  "modified": "2026-11-09 10:29:10.743583",
-  "name": "gray-700",
-  "token_name": "gray-700",
-  "type": "Color",
-  "value": "#525252"
- },
- {
-  "dark_value": null,
-  "docstatus": 0,
-  "doctype": "Builder Token",
-  "group": null,
-  "is_standard": 0,
-  "modified": "2026-11-09 10:29:10.751501",
+  "modified": "2026-12-13 10:49:13.117544",
   "name": "gray-100",
   "token_name": "gray-100",
   "type": "Color",
@@ -173,11 +149,11 @@
   "doctype": "Builder Token",
   "group": null,
   "is_standard": 0,
-  "modified": "2026-11-09 10:29:10.757182",
-  "name": "gray-800",
-  "token_name": "gray-800",
+  "modified": "2026-12-13 10:49:13.125693",
+  "name": "gray-500",
+  "token_name": "gray-500",
   "type": "Color",
-  "value": "#383838"
+  "value": "#999999"
  },
  {
   "dark_value": null,
@@ -185,10 +161,34 @@
   "doctype": "Builder Token",
   "group": null,
   "is_standard": 0,
-  "modified": "2026-11-09 10:29:10.761960",
-  "name": "gray-500",
-  "token_name": "gray-500",
+  "modified": "2026-12-13 10:49:13.131613",
+  "name": "gray-700",
+  "token_name": "gray-700",
   "type": "Color",
-  "value": "#999999"
+  "value": "#525252"
+ },
+ {
+  "dark_value": null,
+  "docstatus": 0,
+  "doctype": "Builder Token",
+  "group": null,
+  "is_standard": 0,
+  "modified": "2026-12-13 10:49:13.138200",
+  "name": "gray-50",
+  "token_name": "gray-50",
+  "type": "Color",
+  "value": "#F8F8F8"
+ },
+ {
+  "dark_value": null,
+  "docstatus": 0,
+  "doctype": "Builder Token",
+  "group": null,
+  "is_standard": 0,
+  "modified": "2026-12-13 10:49:13.144851",
+  "name": "gray-800",
+  "token_name": "gray-800",
+  "type": "Color",
+  "value": "#383838"
  }
 ]

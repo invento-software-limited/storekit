@@ -7,3 +7,4 @@
 storekit.patches.v0_0_1.create_theme_svgs
 storekit.patches.v1_0.hopkins_live_data_sync
 storekit.patches.v1_0.hopkins_live_data_sync_2
+storekit.patches.v1_0.hopkins_live_data_sync_3

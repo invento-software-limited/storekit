@@ -285,13 +285,35 @@ def resolve_path(path):
 # ---------------------------------------------------------------- noindex until launch
 
 
+_HOME_CANONICAL = re.compile(
+	r'(<link\b[^>]*\brel="canonical"[^>]*\bhref="[^"]*?)/home/?(")|(<link\b[^>]*\bhref="[^"]*?)/home/?("[^>]*\brel="canonical")'
+)
+
+
+def _fix_home_canonical(response, req):
+	"""The home page is served at "/" but Builder writes its canonical as "/home". Point it at "/"."""
+	if req is None or req.path not in ("/", "/home", "/home/"):
+		return
+	if response.status_code != 200 or response.mimetype != "text/html" or response.direct_passthrough:
+		return
+	html = response.get_data(as_text=True)
+	fixed = _HOME_CANONICAL.sub(
+		lambda m: (m.group(1) or m.group(3)) + "/" + (m.group(2) or m.group(4)), html, count=1
+	)
+	if fixed != html:
+		response.set_data(fixed)
+
+
 def add_noindex_header(response=None, request=None):
-	"""after_request: keep staging / local copies out of search engines until the real domain is live."""
+	"""after_request: keep staging / local copies out of search engines until the real domain is live,
+	and give the home page a "/" canonical."""
 	try:
 		req = request or getattr(frappe.local, "request", None)
 		host = (req.host if req else "").split(":")[0].lower()
 		if response is not None and host not in PRODUCTION_HOSTS:
 			response.headers["X-Robots-Tag"] = "noindex, nofollow"
+		if response is not None:
+			_fix_home_canonical(response, req)
 	except Exception:
 		pass
 

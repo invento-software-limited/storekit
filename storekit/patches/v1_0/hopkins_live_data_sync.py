@@ -26,7 +26,8 @@ INVENTO_PAGES = (
 	"page-5330135a", "page-85607458", "page-de86e00a", "page-1ccf0061", "page-7a878609", "page-7e959c7e",
 	"page-90b08431", "page-f6076cc9", "page-c3b09dc5", "page-477a2b87", "page-811f4b34",
 )  # fmt: skip
-INVENTO_COMPONENTS = ("b14fb7f3071d0507", "9ad7f51661ce083a", "4fe37a2dd1c770ef")
+# f57559be06910705 is the unused "FAQ Component" holding wood-floor lacquer Q&A.
+INVENTO_COMPONENTS = ("b14fb7f3071d0507", "9ad7f51661ce083a", "4fe37a2dd1c770ef", "f57559be06910705")
 INVENTO_CLIENT_SCRIPT = "JavaScript-ab4a2"
 # Pinned Builder component versions still holding the old theme's content.
 STALE_MARKERS = (
@@ -39,6 +40,19 @@ STALE_MARKERS = (
 )
 
 REDIRECTS = (("about", "/about-us"), ("contact", "/contact-us"))
+
+# Placeholder text left in page templates by the old wood-flooring theme (the real value is filled at runtime).
+PLACEHOLDER_TEXT = (("Wooden floor Strategies for High Net Worth", "Case study title"),)
+FAQ_TOPICS = (
+	"General",
+	"Products",
+	"Ordering",
+	"Delivery",
+	"Returns",
+	"Trade Accounts",
+	"Installation",
+	"Technical",
+)
 
 
 def is_hopkins_site():
@@ -55,6 +69,7 @@ def execute():
 	remove_invento_builder_records(log)
 	add_redirects(log)
 	unpublish_duplicate_testimonial(log)
+	remove_wood_flooring_text(log)
 	frappe.db.commit()
 	frappe.clear_cache()
 	if log:
@@ -184,6 +199,27 @@ def unpublish_duplicate_testimonial(log):
 		log.append(f"hid {len(names)} duplicate testimonial(s)")
 
 
+def remove_wood_flooring_text(log):
+	for name, blocks, draft in frappe.db.sql("select name, blocks, draft_blocks from `tabBuilder Page`"):
+		updates = {}
+		for field, value in (("blocks", blocks), ("draft_blocks", draft)):
+			new = value or ""
+			for old, repl in PLACEHOLDER_TEXT:
+				new = new.replace(old, repl)
+			if value and new != value:
+				updates[field] = new
+		if updates:
+			frappe.db.set_value("Builder Page", name, updates, update_modified=False)
+			log.append(f"replaced old theme placeholder text on page {name}")
+	if frappe.db.exists("DocType", "FAQ") and frappe.get_meta("FAQ").has_field("topic"):
+		stale = frappe.get_all("FAQ", filters={"topic": ["not in", FAQ_TOPICS]}, fields=["name", "topic"])
+		stale = [r for r in stale if r.topic]
+		for r in stale:
+			frappe.db.set_value("FAQ", r.name, "topic", "General", update_modified=False)
+		if stale:
+			log.append(f"moved {len(stale)} FAQs with wood-floor topics to General")
+
+
 def report():
 	"""Dry check: what would still change on this site (bench execute storekit.patches.v1_0.hopkins_live_data_sync.report)."""
 	out = {"hopkins_site": is_hopkins_site()}
@@ -213,5 +249,10 @@ def report():
 	ws = frappe.get_single("Website Settings")
 	have = {(r.source or "").strip("/") for r in ws.get("route_redirects", [])}
 	out["missing_redirects"] = [s for s, _ in REDIRECTS if s not in have]
+	out["pages_with_placeholder_text"] = [
+		n
+		for n, b, d in frappe.db.sql("select name, blocks, draft_blocks from `tabBuilder Page`")
+		if any(old in (b or "") + (d or "") for old, _ in PLACEHOLDER_TEXT)
+	]
 	print(json.dumps(out, indent=1))
 	return out

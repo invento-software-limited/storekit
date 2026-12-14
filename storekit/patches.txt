@@ -6,3 +6,4 @@
 # Patches added in this section will be executed after doctypes are migrated
 storekit.patches.v0_0_1.create_theme_svgs
 storekit.patches.v1_0.hopkins_live_data_sync
+storekit.patches.v1_0.hopkins_live_data_sync_2

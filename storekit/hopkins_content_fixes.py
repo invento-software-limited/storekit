@@ -177,9 +177,29 @@ def _plain_footer(instance, footer_block):
 		instance.pop(key, None)
 
 
+# The home page shows footer headings in Rubik; a site-wide rule forces headings to Poppins elsewhere.
+FOOTER_CLASS = "hp-footer"
+FOOTER_FONT_CSS = (
+	"/* Hopkins: same footer headings on every page */\n"
+	"html body .hp-footer h3, html body .hp-footer h4 { font-family: Rubik, sans-serif !important; }\n"
+)
+
+
+def _same_footer_font(footer_block):
+	classes = footer_block.setdefault("classes", [])
+	if FOOTER_CLASS not in classes:
+		classes.append(FOOTER_CLASS)
+	for block in walk(footer_block):
+		html = block.get("innerHTML") or ""
+		if ".footer-bottom" in html and "<style>" in html and FOOTER_FONT_CSS not in html:
+			block["innerHTML"] = html.replace("<style>", "<style>" + FOOTER_FONT_CSS, 1)
+
+
 def fix_component(name, block_json):
 	"""Return the fixed block JSON of a Builder Component."""
 	tree = json.loads(replace_images(block_json))
+	if name == FOOTER:
+		_same_footer_font(tree)
 	for block in walk(tree):
 		_fix_alt(block)
 		if name == FOOTER and _text(block) in FOOTER_LINKS and "href" in (block.get("attributes") or {}):

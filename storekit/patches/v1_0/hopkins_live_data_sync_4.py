@@ -44,7 +44,9 @@ def fix_components(log):
 
 def fix_pages(log):
 	footer = frappe.db.get_value("Builder Component", FOOTER, "block")
-	pages = frappe.get_all("Builder Page", fields=["name", "route", "blocks", "draft_blocks", "page_data_script"])
+	pages = frappe.get_all(
+		"Builder Page", fields=["name", "route", "blocks", "draft_blocks", "page_data_script"]
+	)
 	for page in pages:
 		updates = {}
 		for field in ("blocks", "draft_blocks"):

@@ -241,4 +241,9 @@ SHOW_PRICE_LINE = "data.show_price = frappe.utils.flt(item.price_list_rate) > 0"
 def fix_page_script(script, route):
 	if route != PRODUCT_PAGE_ROUTE or SHOW_PRICE_LINE in (script or ""):
 		return script
-	return (script or "").rstrip() + "\n\n# --- Hopkins: no price row on unpriced products ---\n" + SHOW_PRICE_LINE + "\n"
+	return (
+		(script or "").rstrip()
+		+ "\n\n# --- Hopkins: no price row on unpriced products ---\n"
+		+ SHOW_PRICE_LINE
+		+ "\n"
+	)

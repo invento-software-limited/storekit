@@ -11,7 +11,7 @@ from frappe.utils.nestedset import get_root_of
 from storekit.api.shipping import calculate_cost
 from storekit.webshop_functions.checkout_auth import user_exists
 
-PRODUCT_IMAGE_PLACEHOLDER = "/assets/storekit/builder_assets/product-placeholder.svg"
+PRODUCT_IMAGE_PLACEHOLDER = "/files/hopkins-product-placeholder.svg"
 
 
 @contextmanager

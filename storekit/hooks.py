@@ -28,7 +28,10 @@ after_install = [
 	"storekit.setup.legacy_migration.execute",
 	"storekit.order_emails.setup.after_migrate",
 ]
-after_migrate = ["storekit.order_emails.setup.after_migrate"]
+after_migrate = [
+	"storekit.order_emails.setup.after_migrate",
+	"storekit.hopkins_content_fixes.ensure_image_files",
+]
 
 # DocType Class
 # ---------------

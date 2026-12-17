@@ -3,6 +3,7 @@ from erpnext.stock.utils import get_stock_balance
 from erpnext.utilities.product import get_price
 from frappe.utils import cint, flt
 
+from storekit.hopkins_seo_web import hidden_group_filter
 from storekit.hopkins_units import unit_label
 from storekit.webshop_functions.cart import get_party
 
@@ -178,6 +179,7 @@ class ProductQuery:
 
 	def _build_filters(self, filters_dict, item_group):
 		filters = [["custom_publish_on_website", "=", 1], ["disabled", "=", 0], ["is_sales_item", "=", 1]]
+		filters += hidden_group_filter()
 
 		if item_group:
 			child_groups = frappe.get_all(
@@ -232,6 +234,7 @@ class ProductQuery:
 
 	def _build_group_count_filters(self, item_group):
 		filters = [["disabled", "=", 0], ["custom_publish_on_website", "=", 1], ["is_sales_item", "=", 1]]
+		filters += hidden_group_filter()
 
 		if item_group:
 			child_groups = frappe.get_all(

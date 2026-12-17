@@ -114,6 +114,24 @@ def clear_group_slug_cache(doc=None, method=None):
 	frappe.cache.delete_value(CACHE_KEY)
 
 
+def hidden_group_filter():
+	"""Item filter that keeps products in unpublished internal groups (SORTING etc.) out of lists and search.
+
+	Ticking "Publish to Website" on the Item Group brings its products back.
+	"""
+	hidden = [
+		g.name
+		for g in frappe.get_all(
+			"Item Group",
+			filters={"name": ["in", list(HIDDEN_GROUPS - {"All Item Groups"})]},
+			fields=["name", "custom_publish_to_website"],
+			ignore_permissions=True,
+		)
+		if not frappe.utils.cint(g.custom_publish_to_website)
+	]
+	return [["item_group", "not in", hidden]] if hidden else []
+
+
 def category_url(group):
 	slug = group_slugs()["by_name"].get(group)
 	return f"/products/{slug}" if slug else "/products"

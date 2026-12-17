@@ -150,6 +150,7 @@ def get_item_details_by_route(route):
 			r["route"] = r.get("custom_route") or (f"/shop/{r.item_code}" if r.get("item_code") else "#")
 			r["stock_code_formatted"] = f"Stock Code: {r.item_code}"
 			r.update(_hp_buy_fields(r.get("price_list_rate")))
+			r["show_price"] = flt(r.get("price_list_rate")) > 0
 
 		item_dict["related_items"] = related_items[:4]
 		item_dict["often_purchased"] = get_often_purchased_section(item.name, pq)
